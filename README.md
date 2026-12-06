@@ -28,6 +28,44 @@ r = analyze("/bin/ls")
 print(r["container"], r["lang"], r["confidence"], r["evidence"])
 ```
 
+## Examples
+
+**A native binary** — container, language and the evidence behind the vote:
+
+```console
+$ python -m polyscope /bin/ls
+{"container": "elf", "lang": "c", "confidence": 0.99,
+ "arch": "x86_64", "bits": 64,
+ "evidence": ["ELF magic \\x7fELF", "section .comment mentions GCC", "dynamic symbols link libc"]}
+```
+
+**A text file** — the interpreter is inferred from the source, not from a shebang alone:
+
+```console
+$ python -m polyscope fizzbuzz.py
+{"container": "text", "lang": "python", "confidence": 0.99}
+```
+
+**Something it cannot place** — `unknown` is the answer, not a guess:
+
+```console
+$ python -m polyscope random.bin
+{"container": "unknown", "lang": "unknown", "confidence": 0.0}
+```
+
+**Gate a deploy on it** (refuse anything the scanner cannot name):
+
+```bash
+python -m polyscope build/agent-tool > /tmp/verdict.json
+python - <<'EOF'
+import json,sys
+v=json.load(open("/tmp/verdict.json"))
+sys.exit(0 if v["lang"] not in ("unknown",None) else 1)
+EOF
+```
+
+The gate is a policy you write; PolyScope only reports what the bytes show.
+
 ## Bench
 
 The repository includes a real-corpus benchmark that compiles local sources and
