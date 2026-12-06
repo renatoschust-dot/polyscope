@@ -36,7 +36,7 @@ print(r["container"], r["lang"], r["confidence"], r["evidence"])
 $ python -m polyscope /bin/ls
 {"container": "elf", "lang": "c", "confidence": 0.99,
  "arch": "x86_64", "bits": 64,
- "evidence": ["ELF magic \\x7fELF", "section .comment mentions GCC", "dynamic symbols link libc"]}
+ "evidence": ["GLIBC_ versioned symbol", "__libc_start_main", "DT_NEEDED libc"]}
 ```
 
 **A text file** — the interpreter is inferred from the source, not from a shebang alone:
